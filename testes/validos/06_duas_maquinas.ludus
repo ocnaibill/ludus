@@ -1,0 +1,28 @@
+// Duas máquinas reagindo ao mesmo evento: semáforo de um jogo de corrida e um carro
+var largada: logico = falso;
+var volta: inteiro = 0;
+evento avancar, fimDeVolta;
+
+maquina Semaforo inicial vermelho {
+    estado vermelho { entrada { escreva("Semáforo: VERMELHO"); } ao avancar => amarelo; }
+    estado amarelo  { entrada { escreva("Semáforo: AMARELO"); }  ao avancar => verde; }
+    estado verde    { entrada { escreva("Semáforo: VERDE"); largada = verdadeiro; } ao avancar => verde; }
+}
+maquina Carro inicial parado {
+    estado parado  { ao avancar se largada => correndo; }
+    estado correndo {
+        entrada { escreva("Carro acelerando!"); }
+        ao fimDeVolta se volta < 3 => correndo;
+        ao fimDeVolta => chegada;
+    }
+    final estado chegada { entrada { escreva("Bandeirada! Voltas: ", volta); } }
+}
+
+repita 3 vezes {
+    disparar Semaforo.avancar;
+    disparar Carro.avancar;
+}
+enquanto (nao (Carro esta chegada)) {
+    volta = volta + 1;
+    disparar Carro.fimDeVolta;
+}

@@ -1,0 +1,43 @@
+// Escopos aninhados e sombreamento de nomes
+var pontos: inteiro = 10;
+var fase: inteiro = 1;
+
+{
+    var pontos: inteiro = 99;        // novo 'pontos', esconde o global
+    escreva("dentro do bloco: ", pontos);
+    {
+        var bonus: inteiro = pontos + fase;
+        escreva("bloco interno: bonus = ", bonus);
+    }
+}
+escreva("fora do bloco: ", pontos);
+
+repita fase + 1 vezes {
+    var local: inteiro = pontos * 2;
+    pontos = pontos + 1;
+    escreva("repita: local = ", local);
+}
+
+evento iniciar, pausar, continuar, sair;
+maquina Menu inicial principal {
+    estado principal {
+        entrada { var titulo: texto = "Menu principal"; escreva(titulo); }
+        ao iniciar => jogando;
+        ao sair => encerrado;
+    }
+    estado jogando {
+        entrada { var titulo: texto = "Jogando a fase "; escreva(titulo, fase); }
+        ao pausar => pausado;
+    }
+    estado pausado {
+        ao continuar => jogando;
+        ao sair => encerrado;
+    }
+    final estado encerrado { entrada { escreva("Até a próxima! Pontos: ", pontos); } }
+}
+disparar Menu.iniciar;
+disparar Menu.pausar;
+fase = fase + 1;
+disparar Menu.continuar;
+disparar Menu.pausar;
+disparar Menu.sair;

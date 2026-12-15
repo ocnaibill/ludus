@@ -1,0 +1,10 @@
+// ESPERADO: semantico 5
+// Tipos incompatíveis
+var vida: inteiro = 100;
+var nome: texto = "Heroi";
+var vivo: logico = verdadeiro;
+vida = 2.5;
+vivo = vida + 1;
+se (vida) { escreva("tem vida"); }
+repita 1.5 vezes { escreva("x"); }
+var teste: logico = nome > 3;

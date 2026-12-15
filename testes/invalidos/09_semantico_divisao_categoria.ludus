@@ -1,0 +1,7 @@
+// ESPERADO: semantico 3
+// Divisão por zero com constante e uso de evento/máquina como valor
+evento pular;
+maquina Heroi inicial parado { final estado parado { } }
+var a: inteiro = 10 / 0;
+var b: inteiro = 7 % (2 - 2);
+var c: inteiro = pular + 1;

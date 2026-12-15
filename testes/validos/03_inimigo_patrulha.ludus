@@ -1,0 +1,34 @@
+// IA simples de um inimigo: patrulha, persegue e ataca conforme a distância
+var distancia: real = 20.0;
+var turnos: inteiro = 0;
+var ataques: inteiro = 0;
+
+evento verJogador, perderJogador, chegarPerto, afastar, tick;
+
+maquina Goblin inicial patrulhando {
+    estado patrulhando {
+        ao tick se distancia < 15.0 => perseguindo;
+    }
+    estado perseguindo {
+        entrada { escreva("Goblin viu o jogador a ", distancia, " metros!"); }
+        ao tick se distancia <= 2.0 => atacando;
+        ao tick se distancia > 15.0 => patrulhando;
+    }
+    estado atacando {
+        entrada { ataques = ataques + 1; escreva("Goblin ataca! (ataque ", ataques, ")"); }
+        ao tick se distancia > 2.0 => perseguindo;
+        ao tick => atacando;
+    }
+}
+
+// o jogador se aproxima 4 metros por turno até ficar a 1 metro
+enquanto (turnos < 8) {
+    turnos = turnos + 1;
+    se (distancia > 1.0) {
+        distancia = distancia - 4.0;
+        se (distancia < 1.0) { distancia = 1.0; }
+    }
+    escreva("Turno ", turnos, ": distância ", distancia);
+    disparar Goblin.tick;
+}
+escreva("Total de ataques: ", ataques);

@@ -1,0 +1,13 @@
+// ESPERADO: semantico 4
+// Nomes repetidos no mesmo escopo
+var vida: inteiro = 100;
+var vida: real = 1.0;
+evento pular, pular;
+maquina Heroi inicial parado {
+    estado parado { ao pular => parado; }
+    estado parado { }
+}
+var Heroi: inteiro = 1;
+{
+    var vida: inteiro = 5;   // permitido: outro escopo (sombreamento)
+}

@@ -1,0 +1,19 @@
+  » Semaforo iniciou no estado 'vermelho'
+Semáforo: VERMELHO
+  » Carro iniciou no estado 'parado'
+  » Semaforo: vermelho --avancar--> amarelo
+Semáforo: AMARELO
+  » Carro: evento 'avancar' ignorado no estado 'parado'
+  » Semaforo: amarelo --avancar--> verde
+Semáforo: VERDE
+  » Carro: parado --avancar--> correndo
+Carro acelerando!
+  » Semaforo: verde --avancar--> verde
+Semáforo: VERDE
+  » Carro: evento 'avancar' ignorado no estado 'correndo'
+  » Carro: correndo --fimDeVolta--> correndo
+Carro acelerando!
+  » Carro: correndo --fimDeVolta--> correndo
+Carro acelerando!
+  » Carro: correndo --fimDeVolta--> chegada
+Bandeirada! Voltas: 3

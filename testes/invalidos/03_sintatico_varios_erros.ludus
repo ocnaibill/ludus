@@ -1,0 +1,12 @@
+// ESPERADO: sintatico 3
+// Falta ';', falta '=>' na transição e expressão incompleta
+var vida: inteiro = 100
+var energia: real = 50.0;
+evento pular;
+maquina Heroi inicial parado {
+    estado parado {
+        ao pular pulando;
+    }
+    estado pulando { }
+}
+vida = vida * ;

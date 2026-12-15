@@ -1,0 +1,8 @@
+// Demonstração: erro LÉXICO (caractere que não existe na linguagem)
+var vida: inteiro = 100;
+var energia: real = 30.0 @ 2;
+evento pular;
+maquina Heroi inicial parado {
+    estado parado { ao pular => parado; }
+}
+disparar Heroi.pular;

@@ -1,0 +1,36 @@
+// Porta de uma masmorra que precisa de chave e alavanca
+var temChave: logico = falso;
+var alavancas: inteiro = 0;
+var mensagem: texto = "A porta range";
+
+evento usarChave, puxarAlavanca, empurrar, fechar;
+
+maquina Porta inicial trancada {
+    estado trancada {
+        entrada { escreva("A porta está trancada."); }
+        ao usarChave se temChave => fechada;
+        ao puxarAlavanca se alavancas >= 2 => fechada;
+    }
+    estado fechada {
+        entrada { escreva("Destrancada, mas ainda fechada."); }
+        ao empurrar => aberta;
+    }
+    estado aberta {
+        entrada { escreva(mensagem + "... e se abre!"); }
+        saida { escreva("Fechando a porta."); }
+        ao fechar => fechada;
+    }
+}
+
+disparar Porta.usarChave;          // sem chave: ignorado
+repita 2 vezes {
+    alavancas = alavancas + 1;
+    escreva("Alavanca puxada (", alavancas, ")");
+    disparar Porta.puxarAlavanca;
+}
+disparar Porta.empurrar;
+disparar Porta.fechar;
+temChave = verdadeiro;
+se (Porta esta fechada) {
+    escreva("Tem chave? ", temChave);
+}

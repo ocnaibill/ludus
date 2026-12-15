@@ -1,0 +1,6 @@
+// ESPERADO: lexico 3
+// Caracteres que não pertencem à linguagem
+var vida: inteiro = 100;
+var bonus: inteiro = 10 @ 2;
+var moedas: inteiro = #5;
+se (vida != 0 e !falso) { escreva("ok"); }

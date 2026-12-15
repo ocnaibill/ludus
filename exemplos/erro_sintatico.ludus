@@ -1,0 +1,9 @@
+// Demonstração: erro SINTÁTICO (falta '=>' e falta ';')
+var vida: inteiro = 100;
+evento pular, pousar;
+maquina Heroi inicial parado {
+    estado parado { ao pular pulando; }
+    estado pulando { ao pousar => parado; }
+}
+vida = vida - 10
+disparar Heroi.pular;

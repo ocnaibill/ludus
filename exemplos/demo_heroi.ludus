@@ -1,0 +1,75 @@
+// ============================================================
+// demo_heroi.ludus  -  programa de demonstração da Ludus
+// Comportamento do herói de um jogo de plataforma 2D
+// ============================================================
+
+/* atributos do personagem */
+var vida: inteiro = 100;
+var energia: real = 30.0;
+var pulos: inteiro = 0;
+var custoAtaque: real = 2.0 * 5.0;   // a otimização dobra para 10.0
+
+evento pular, pousar, atacar, levarDano, descansar;
+
+maquina Heroi inicial parado {
+    estado parado {
+        entrada { escreva("Herói parado. Energia: ", energia); }
+        ao pular => pulando;
+        ao atacar se energia >= custoAtaque => atacando;
+        ao levarDano => ferido;
+    }
+    estado pulando {
+        entrada {
+            pulos = pulos + 1;
+            energia = energia - 2.5;
+        }
+        ao pousar => parado;
+    }
+    estado atacando {
+        entrada {
+            energia = energia - custoAtaque;
+            escreva("Ataque! Energia restante: ", energia);
+        }
+        ao descansar => parado;
+        ao levarDano => ferido;
+    }
+    estado ferido {
+        entrada {
+            var dano: inteiro = 40;      // variável local deste bloco
+            vida = vida - dano;
+            escreva("Ai! Vida: ", vida);
+        }
+        saida { escreva("(recuperando o fôlego)"); }
+        ao levarDano se vida <= 40 => derrotado;
+        ao levarDano => ferido;
+        ao descansar se vida > 0 => parado;
+    }
+    final estado derrotado {
+        entrada {
+            vida = 0;
+            escreva("GAME OVER depois de ", pulos, " pulos.");
+        }
+    }
+}
+
+// ---------- roteiro da partida ----------
+repita 3 vezes {
+    disparar Heroi.pular;
+    disparar Heroi.pousar;
+}
+
+disparar Heroi.atacar;
+disparar Heroi.descansar;
+disparar Heroi.atacar;
+disparar Heroi.descansar;
+disparar Heroi.atacar;          // energia insuficiente: a guarda é falsa
+
+enquanto (nao (Heroi esta derrotado)) {
+    disparar Heroi.levarDano;
+}
+
+se (Heroi esta derrotado e vida <= 0) {
+    escreva("Fim da fase. Vida final: ", vida);
+} senao {
+    escreva("O herói sobreviveu!");
+}

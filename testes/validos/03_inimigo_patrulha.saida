@@ -1,0 +1,23 @@
+  » Goblin iniciou no estado 'patrulhando'
+Turno 1: distância 16.0
+  » Goblin: evento 'tick' ignorado no estado 'patrulhando'
+Turno 2: distância 12.0
+  » Goblin: patrulhando --tick--> perseguindo
+Goblin viu o jogador a 12.0 metros!
+Turno 3: distância 8.0
+  » Goblin: evento 'tick' ignorado no estado 'perseguindo'
+Turno 4: distância 4.0
+  » Goblin: evento 'tick' ignorado no estado 'perseguindo'
+Turno 5: distância 1.0
+  » Goblin: perseguindo --tick--> atacando
+Goblin ataca! (ataque 1)
+Turno 6: distância 1.0
+  » Goblin: atacando --tick--> atacando
+Goblin ataca! (ataque 2)
+Turno 7: distância 1.0
+  » Goblin: atacando --tick--> atacando
+Goblin ataca! (ataque 3)
+Turno 8: distância 1.0
+  » Goblin: atacando --tick--> atacando
+Goblin ataca! (ataque 4)
+Total de ataques: 4

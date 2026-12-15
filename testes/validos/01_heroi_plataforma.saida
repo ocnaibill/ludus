@@ -1,0 +1,29 @@
+  » Heroi iniciou no estado 'parado'
+Herói parado. Energia: 30.0
+  » Heroi: parado --pular--> pulando
+  » Heroi: pulando --pousar--> parado
+Herói parado. Energia: 27.5
+  » Heroi: parado --pular--> pulando
+  » Heroi: pulando --pousar--> parado
+Herói parado. Energia: 25.0
+  » Heroi: parado --pular--> pulando
+  » Heroi: pulando --pousar--> parado
+Herói parado. Energia: 22.5
+  » Heroi: parado --atacar--> atacando
+Ataque! Energia restante: 12.5
+  » Heroi: atacando --descansar--> parado
+Herói parado. Energia: 12.5
+  » Heroi: parado --atacar--> atacando
+Ataque! Energia restante: 2.5
+  » Heroi: atacando --descansar--> parado
+Herói parado. Energia: 2.5
+  » Heroi: evento 'atacar' ignorado no estado 'parado'
+  » Heroi: parado --levarDano--> ferido
+Ai! Vida: 60
+  » Heroi: ferido --levarDano--> ferido
+(recuperando o fôlego)
+Ai! Vida: 20
+  » Heroi: ferido --levarDano--> derrotado
+(recuperando o fôlego)
+GAME OVER depois de 3 pulos.
+Fim da fase. Vida final: 0

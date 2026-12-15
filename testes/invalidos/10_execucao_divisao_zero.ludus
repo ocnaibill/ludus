@@ -1,0 +1,8 @@
+// ESPERADO: execucao 1
+// Divisão por zero que só aparece durante a execução (o divisor é variável)
+var golpes: inteiro = 3;
+var dano: inteiro = 30;
+enquanto (golpes >= 0) {
+    escreva("dano por golpe: ", dano / golpes);
+    golpes = golpes - 1;
+}

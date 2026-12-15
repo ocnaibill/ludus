@@ -1,0 +1,15 @@
+dentro do bloco: 99
+bloco interno: bonus = 100
+fora do bloco: 10
+repita: local = 20
+repita: local = 22
+  » Menu iniciou no estado 'principal'
+Menu principal
+  » Menu: principal --iniciar--> jogando
+Jogando a fase 1
+  » Menu: jogando --pausar--> pausado
+  » Menu: pausado --continuar--> jogando
+Jogando a fase 2
+  » Menu: jogando --pausar--> pausado
+  » Menu: pausado --sair--> encerrado
+Até a próxima! Pontos: 12

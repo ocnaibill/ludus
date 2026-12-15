@@ -1,0 +1,24 @@
+// Precedência e associatividade de operadores
+var a: inteiro = 2 + 3 * 4;          // 14  (* antes de +)
+var b: inteiro = (2 + 3) * 4;        // 20  (parênteses)
+var c: inteiro = 20 - 5 - 3;         // 12  (associativo à esquerda)
+var d: inteiro = 17 / 5;             // 3   (divisão inteira)
+var r: inteiro = 17 % 5;             // 2
+var x: real = 7 / 2.0;               // 3.5 (inteiro com real vira real)
+var neg: inteiro = -a + 20;          // 6
+var ok: logico = a > 10 e b == 20 ou falso;
+var nok: logico = nao (a < b);
+var titulo: texto = "Nível " + 3;    // concatenação
+
+escreva("a=", a, " b=", b, " c=", c, " d=", d, " r=", r);
+escreva("x=", x, " neg=", neg);
+escreva("ok=", ok, " nok=", nok, " titulo=", titulo);
+
+se (a < b) { escreva("a é menor que b"); }
+senao se (a == b) { escreva("iguais"); }
+senao { escreva("a é maior"); }
+
+evento ping;
+maquina Vazia inicial unico {
+    final estado unico { }
+}

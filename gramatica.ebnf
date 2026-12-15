@@ -1,0 +1,53 @@
+(* ============================================================
+   Gramática da linguagem Ludus (EBNF, notação ISO 14977)
+   Ludus: DSL para máquinas de estados de personagens de jogos
+   ============================================================ *)
+
+(* ---------- Estrutura geral ---------- *)
+programa        = { declaracao } ;
+declaracao      = decl_evento | decl_maquina | comando ;
+
+(* ---------- Construções gerais ---------- *)
+decl_var        = "var" IDENT ":" tipo [ "=" expressao ] ";" ;
+tipo            = "inteiro" | "real" | "texto" | "logico" ;
+comando         = decl_var | atribuicao | cmd_se | cmd_enquanto
+                | cmd_repita | cmd_escreva | cmd_disparar | bloco ;
+atribuicao      = IDENT "=" expressao ";" ;
+cmd_se          = "se" "(" expressao ")" bloco
+                  [ "senao" ( bloco | cmd_se ) ] ;
+cmd_enquanto    = "enquanto" "(" expressao ")" bloco ;
+cmd_repita      = "repita" expressao "vezes" bloco ;
+cmd_escreva     = "escreva" "(" expressao { "," expressao } ")" ";" ;
+bloco           = "{" { comando } "}" ;
+
+(* ---------- Construções do domínio (máquina de estados) ---------- *)
+decl_evento     = "evento" IDENT { "," IDENT } ";" ;
+decl_maquina    = "maquina" IDENT "inicial" IDENT "{" { decl_estado } "}" ;
+decl_estado     = [ "final" ] "estado" IDENT "{" { membro_estado } "}" ;
+membro_estado   = "entrada" bloco
+                | "saida" bloco
+                | transicao ;
+transicao       = "ao" IDENT [ "se" expressao ] "=>" IDENT ";" ;
+cmd_disparar    = "disparar" IDENT "." IDENT ";" ;
+
+(* ---------- Expressões: da MENOR para a MAIOR precedência ---------- *)
+expressao       = expr_ou ;
+expr_ou         = expr_e { "ou" expr_e } ;
+expr_e          = expr_igualdade { "e" expr_igualdade } ;
+expr_igualdade  = expr_relacional { ( "==" | "!=" ) expr_relacional } ;
+expr_relacional = expr_aditiva [ ( "<" | "<=" | ">" | ">=" ) expr_aditiva ] ;
+expr_aditiva    = expr_mult { ( "+" | "-" ) expr_mult } ;
+expr_mult       = expr_unaria { ( "*" | "/" | "%" ) expr_unaria } ;
+expr_unaria     = ( "nao" | "-" ) expr_unaria | primaria ;
+primaria        = NUM_INT | NUM_REAL | TEXTO | "verdadeiro" | "falso"
+                | IDENT "esta" IDENT          (* teste de estado atual *)
+                | IDENT
+                | "(" expressao ")" ;
+
+(* ---------- Tokens (expressões regulares) ---------- *)
+(* NUM_REAL  = [0-9]+ "." [0-9]+                                    *)
+(* NUM_INT   = [0-9]+                                               *)
+(* TEXTO     = '"' ( [^"\\\n] | '\\' [n t " \\] )* '"'              *)
+(* IDENT     = [A-Za-zÀ-ÿ_] [A-Za-zÀ-ÿ0-9_]*   (exceto reservadas)   *)
+(* Comentários: "//" até o fim da linha, ou "/*" ... "*/"           *)
+(* Espaços, tabulações e quebras de linha são ignorados             *)

@@ -1,0 +1,13 @@
+// ESPERADO: semantico 4
+// Regras do domínio: estado inicial inexistente, transição para estado que não existe,
+// estado final com transição e 'disparar' dentro de uma ação de estado
+evento pular, cair;
+maquina Heroi inicial dormindo {
+    estado parado {
+        entrada { disparar Heroi.pular; }
+        ao pular => voando;
+    }
+    final estado morto {
+        ao cair => parado;
+    }
+}

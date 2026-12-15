@@ -1,0 +1,10 @@
+// Demonstração: erros SEMÂNTICOS (tipos, estado inexistente, evento não declarado)
+var vida: inteiro = 100;
+var nome: texto = "Heroi";
+evento pular, pousar;
+maquina Heroi inicial parado {
+    estado parado { ao pular => voando; }
+    estado pulando { ao pousar => parado; }
+}
+vida = nome;
+disparar Heroi.correr;

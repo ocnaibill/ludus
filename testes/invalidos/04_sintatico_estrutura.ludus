@@ -1,0 +1,6 @@
+// ESPERADO: sintatico 3
+// Condição sem parênteses, comparação encadeada e tipo inexistente
+var x: inteiro = 5;
+se x > 3 { escreva("maior"); }
+var ok: logico = 1 < x < 10;
+var nome: string = "Ana";

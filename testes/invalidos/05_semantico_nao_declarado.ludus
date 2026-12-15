@@ -1,0 +1,10 @@
+// ESPERADO: semantico 4
+// Nomes não declarados: variável, evento e máquina
+var vida: inteiro = 100;
+evento pular;
+maquina Heroi inicial parado {
+    estado parado { ao correr => parado; }
+}
+vida = vida - dano;
+pontos = 10;
+disparar Inimigo.pular;

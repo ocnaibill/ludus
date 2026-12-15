@@ -1,0 +1,7 @@
+// ESPERADO: lexico 4
+// Texto sem aspas finais, escape inválido, número mal formado e comentário não fechado
+var nome: texto = "Heroi;
+var fala: texto = "linha\q";
+var vidas: inteiro = 3x;
+/* este comentário nunca termina
+var x: inteiro = 1;

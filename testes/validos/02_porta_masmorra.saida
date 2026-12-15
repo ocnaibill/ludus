@@ -1,0 +1,14 @@
+  » Porta iniciou no estado 'trancada'
+A porta está trancada.
+  » Porta: evento 'usarChave' ignorado no estado 'trancada'
+Alavanca puxada (1)
+  » Porta: evento 'puxarAlavanca' ignorado no estado 'trancada'
+Alavanca puxada (2)
+  » Porta: trancada --puxarAlavanca--> fechada
+Destrancada, mas ainda fechada.
+  » Porta: fechada --empurrar--> aberta
+A porta range... e se abre!
+  » Porta: aberta --fechar--> fechada
+Fechando a porta.
+Destrancada, mas ainda fechada.
+Tem chave? verdadeiro
