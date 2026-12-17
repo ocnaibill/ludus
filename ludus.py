@@ -7,6 +7,7 @@ Uso:
   python ludus.py programa.ludus --fase lexico    só até a fase pedida
   python ludus.py programa.ludus --pausa          espera ENTER entre as fases (apresentação)
   python ludus.py programa.ludus --vm --apenas execucao   mostra só a fase pedida
+  python ludus.py programa.ludus --interativo     roda o programa e depois aceita eventos digitados
 
 Fases: lexico, sintatico, semantico, otimizacao, bytecode, execucao, tudo
 """
@@ -23,6 +24,7 @@ from compilador.interpretador import interpretar
 from compilador.bytecode import gerar_bytecode, listar
 from compilador.vm import VM
 from compilador.erros import ErroLudus
+from compilador.sessao import Sessao, ErroSessao
 
 ORDEM = ["lexico", "sintatico", "semantico", "otimizacao", "bytecode", "execucao"]
 
@@ -56,6 +58,94 @@ def mostrar_erros(erros, fonte):
     print(cor(f"\n{len(erros)} erro(s) encontrado(s). Compilação interrompida.", "1;31"))
 
 
+AJUDA_INTERATIVO = """Comandos:
+  Maquina.evento      dispara o evento numa máquina   (ex.: Heroi.pular)
+  evento              dispara para todas as máquinas que tratam o evento
+  estados             mostra o estado atual de cada máquina
+  valores             mostra as variáveis globais
+  eventos             mostra os eventos que cada máquina aceita agora
+  ajuda               mostra esta lista
+  sair                encerra (Ctrl+D também)"""
+
+
+def mostrar_estados(s):
+    for m in s.maquinas:
+        fim = cor("  (estado final)", "33") if s.em_estado_final(m) else ""
+        print(f"  {m:<14} {cor(s.estado(m), '1;36')}{fim}")
+
+
+def mostrar_valores(s):
+    from compilador.operacoes import formatar
+    for nome, simb in s.variaveis.items():
+        print(f"  {nome:<16} {simb.tipo:<8} {formatar(s.valor(nome))}")
+
+
+def mostrar_eventos(s):
+    for m in s.maquinas:
+        agora = s.eventos_do_estado_atual(m)
+        texto = ", ".join(agora) if agora else "nenhum (estado sem transições)"
+        print(f"  {m:<14} no estado '{s.estado(m)}' aceita: {texto}")
+
+
+def modo_interativo(fonte, arquivo, vm):
+    """Compila em silêncio, executa o programa e depois lê eventos do teclado."""
+    try:
+        s = Sessao(fonte, "vm" if vm else "interpretador")
+    except ErroLudus:
+        r = compilar(fonte)
+        mostrar_erros(r.erros, fonte)
+        return 1
+    motor = "máquina virtual" if vm else "interpretador"
+    print(cor(f"Ludus interativo: {arquivo} ({motor})", "1;36"))
+    print(cor("Compilado sem erros. Executando o programa:\n", "32"))
+    try:
+        s.iniciar()
+    except ErroLudus as e:
+        print(cor(e.formatar(fonte), "31"))
+        return 1
+    print(cor("\nO programa terminou; as máquinas continuam vivas.", "32"))
+    mostrar_estados(s)
+    finais = {m for m in s.maquinas if s.em_estado_final(m)}
+    print(cor("\nDigite eventos (ex.: Maquina.evento) ou 'ajuda'.", "2"))
+    while True:
+        try:
+            linha = input(cor("ludus> ", "1;35")).strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        linha = linha.removeprefix("disparar").strip().rstrip(";").strip()
+        if not linha:
+            continue
+        if linha in ("sair", "fim", "exit", "quit"):
+            break
+        try:
+            if linha == "ajuda":
+                print(AJUDA_INTERATIVO)
+            elif linha == "estados":
+                mostrar_estados(s)
+            elif linha == "valores":
+                mostrar_valores(s)
+            elif linha == "eventos":
+                mostrar_eventos(s)
+            elif "." in linha:
+                maquina, _, evento = linha.partition(".")
+                s.disparar(maquina.strip(), evento.strip())
+            else:
+                alvos = s.disparar_para_todas(linha)
+                if not alvos:
+                    print(cor(f"  nenhuma máquina trata o evento '{linha}'", "33"))
+        except ErroSessao as e:
+            print(cor(f"  {e}. Digite 'ajuda' para ver os comandos.", "33"))
+        except ErroLudus as e:
+            print(cor(e.formatar(fonte), "31"))
+        for m in s.maquinas:
+            if s.em_estado_final(m) and m not in finais:
+                finais.add(m)
+                print(cor(f"  {m} chegou ao estado final '{s.estado(m)}' e não sai mais dele.", "33"))
+    print(cor("Sessão encerrada.", "2"))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="Compilador da linguagem Ludus (máquinas de estados de jogos)")
     ap.add_argument("arquivo")
@@ -64,6 +154,8 @@ def main():
     ap.add_argument("--pausa", action="store_true", help="pausa entre as fases")
     ap.add_argument("--sem-otimizacao", action="store_true", help="desliga a dobra de constantes")
     ap.add_argument("--apenas", choices=ORDEM, help="mostra só esta fase (as anteriores rodam em silêncio)")
+    ap.add_argument("--interativo", action="store_true",
+                    help="executa o programa e depois aceita eventos digitados no terminal")
     args = ap.parse_args()
     global APENAS
     if args.apenas:
@@ -72,6 +164,9 @@ def main():
 
     with open(args.arquivo, encoding="utf-8") as f:
         fonte = f.read()
+
+    if args.interativo:
+        return modo_interativo(fonte, args.arquivo, args.vm)
 
     ate = len(ORDEM) if args.fase == "tudo" else ORDEM.index(args.fase) + 1
     print(cor(f"Compilando {args.arquivo}", "1"))

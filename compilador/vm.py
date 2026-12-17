@@ -111,6 +111,7 @@ class VM:
                 raise RuntimeError(f"instrução desconhecida {op}")
 
     def disparar(self, nome, evento):
+        """Entrega o evento à máquina; devolve True se houve troca de estado."""
         tabela = self.tabela[nome]
         atual = self.atual[nome]
         est = tabela["estados"][atual]
@@ -125,5 +126,6 @@ class VM:
             self.chamar(est["saida"])
             self.atual[nome] = destino
             self.chamar(tabela["estados"][destino]["entrada"])
-            return
+            return True
         self.log(f"  » {nome}: evento '{evento}' ignorado no estado '{atual}'")
+        return False

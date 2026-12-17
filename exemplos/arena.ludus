@@ -1,0 +1,90 @@
+// ============================================================
+// arena.ludus  -  luta contra um chefe, feita para o mini jogo
+//   python3 jogo.py exemplos/arena.ludus
+// O jogador controla o Heroi pelas teclas; o Chefe é movido só
+// pelo evento 'tempo', disparado pelo jogo a cada tique.
+// As duas máquinas conversam por variáveis e pelo teste 'esta'.
+// ============================================================
+
+var vidaHeroi: inteiro = 100;
+var energia: real = 30.0;
+var vidaChefe: inteiro = 150;
+var custoGolpe: real = 5.0 * 2.0;
+
+evento atacar, defender, descansar, tempo;
+
+maquina Heroi inicial pronto {
+    estado pronto {
+        ao atacar se energia >= custoGolpe => atacando;
+        ao defender => defendendo;
+        ao descansar => descansando;
+        ao tempo se vidaHeroi <= 0 => derrotado;
+    }
+    estado atacando {
+        entrada {
+            energia = energia - custoGolpe;
+            vidaChefe = vidaChefe - 20;
+            escreva("Golpe! O chefe ficou com ", vidaChefe, " de vida.");
+        }
+        ao tempo se vidaHeroi <= 0 => derrotado;
+        ao tempo => pronto;
+    }
+    estado defendendo {
+        entrada { escreva("Escudo levantado."); }
+        ao atacar se energia >= custoGolpe => atacando;
+        ao descansar => descansando;
+        ao tempo se vidaHeroi <= 0 => derrotado;
+    }
+    estado descansando {
+        entrada {
+            energia = energia + 15.0;
+            se (energia > 50.0) { energia = 50.0; }
+            escreva("Fôlego recuperado. Energia: ", energia);
+        }
+        ao tempo se vidaHeroi <= 0 => derrotado;
+        ao tempo => pronto;
+    }
+    final estado derrotado {
+        entrada { escreva("O herói caiu. GAME OVER."); }
+    }
+}
+
+maquina Chefe inicial observando {
+    estado observando {
+        ao tempo se vidaChefe <= 0 => vencido;
+        ao tempo se Heroi esta derrotado => comemorando;
+        ao tempo => preparando;
+    }
+    estado preparando {
+        entrada { escreva("O chefe ergue o machado..."); }
+        ao tempo se vidaChefe <= 0 => vencido;
+        ao tempo => golpeando;
+    }
+    estado golpeando {
+        entrada {
+            se (Heroi esta defendendo) {
+                vidaHeroi = vidaHeroi - 5;
+                escreva("Bloqueado! O herói perde só 5. Vida: ", vidaHeroi);
+            } senao {
+                vidaHeroi = vidaHeroi - 25;
+                escreva("O machado acerta! Vida do herói: ", vidaHeroi);
+            }
+        }
+        ao tempo se vidaChefe <= 0 => vencido;
+        ao tempo se vidaChefe <= 60 => furioso;
+        ao tempo => observando;
+    }
+    estado furioso {
+        entrada { escreva("O chefe está FURIOSO e ataca sem parar!"); }
+        ao tempo se vidaChefe <= 0 => vencido;
+        ao tempo => golpeando;
+    }
+    final estado comemorando {
+        entrada { escreva("O chefe ri da sua derrota."); }
+    }
+    final estado vencido {
+        entrada { escreva("O chefe caiu. VITÓRIA!"); }
+    }
+}
+
+escreva("A luta começou: atacar gasta ", custoGolpe, " de energia.");

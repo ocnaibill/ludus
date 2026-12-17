@@ -79,6 +79,55 @@ python3 ludus.py exemplos/erro_sintatico.ludus
 python3 ludus.py exemplos/erro_semantico.ludus
 ```
 
+## Modo interativo
+
+```bash
+python3 ludus.py exemplos/inimigo.ludus --interativo
+```
+
+Compila, executa o programa e, no fim, deixa as máquinas vivas esperando eventos
+digitados no terminal. Com `--vm`, os eventos são executados pela máquina virtual.
+
+| Comando | O que faz |
+|---|---|
+| `Guarda.jogadorPerto` | dispara o evento numa máquina (o mesmo que `disparar Guarda.jogadorPerto;`) |
+| `tempo` | dispara o evento para todas as máquinas que o tratam |
+| `estados` | estado atual de cada máquina |
+| `valores` | valor das variáveis globais |
+| `eventos` | eventos que cada máquina aceita no estado atual |
+| `ajuda`, `sair` | lista de comandos e saída (Ctrl+D também sai) |
+
+Máquina ou evento que não existem geram uma mensagem, e a sessão continua.
+
+## Mini jogo no terminal
+
+```bash
+python3 jogo.py exemplos/arena.ludus
+```
+
+Um jogo de terminal em que **toda a lógica vem do programa Ludus**: o `jogo.py` não
+sabe nada sobre heróis ou chefes. Ele compila o arquivo, liga cada evento de cada
+máquina a uma tecla (`1`, `2`, `3`...) e mostra na tela os estados, as variáveis (com
+barras) e as mensagens do programa. Se o programa declara o evento `tempo`, o jogo o
+dispara sozinho a cada tique para as máquinas que o tratam, e o jogo termina quando uma
+dessas máquinas chega a um estado `final`.
+
+Na arena, o herói luta contra um chefe: `1` ataca, `2` defende e `3` descansa. Defender
+enquanto o chefe ergue o machado reduz o dano de 25 para 5. Outras opções: `--vm`,
+`--intervalo 2` (segundos por tique) e `--tique NOME` (outro evento como relógio).
+Funciona também com `exemplos/inimigo.ludus`. Precisa de um terminal de verdade; no
+Windows, instale antes o `windows-curses`.
+
+## Exemplos
+
+| Arquivo | O que mostra |
+|---|---|
+| `exemplos/demo_heroi.ludus` | o programa da apresentação, passando por todas as fases |
+| `exemplos/inimigo.ludus` | IA de inimigo: patrulha, persegue, ataca e foge com pouca vida |
+| `exemplos/porta.ludus` | duas máquinas (porta e chave) ligadas por uma variável, guardas e alarme |
+| `exemplos/arena.ludus` | luta contra um chefe com fase furiosa, feita para o mini jogo |
+| `exemplos/erro_*.ludus` | um programa com erro para cada fase |
+
 ## Como rodar os testes
 
 ```bash
@@ -95,6 +144,12 @@ O mesmo conjunto pode ser rodado com o unittest padrão:
 python3 -m unittest -v testes.test_compilador
 ```
 
+Os testes da sessão interativa, dos exemplos extras e do mini jogo ficam à parte:
+
+```bash
+python3 -m unittest -v testes.test_sessao
+```
+
 ## Estrutura
 
 | Arquivo | Papel |
@@ -109,8 +164,10 @@ python3 -m unittest -v testes.test_compilador
 | `compilador/interpretador.py` | execução percorrendo a AST |
 | `compilador/bytecode.py` | geração de bytecode para uma VM de pilha (bônus) |
 | `compilador/vm.py` | máquina virtual que executa o bytecode |
+| `compilador/sessao.py` | sessão que mantém o programa vivo e recebe eventos de fora (modo interativo e jogo) |
+| `jogo.py` | mini jogo de terminal (curses) movido por um programa Ludus |
 | `compilador/erros.py` | formato das mensagens de erro (fase, linha, coluna e trecho do código) |
-| `exemplos/` | programa de demonstração e um programa com erro para cada fase |
+| `exemplos/` | programas de demonstração e um programa com erro para cada fase |
 | `testes/validos`, `testes/invalidos` | programas de teste |
 
 ## Erros semânticos verificados

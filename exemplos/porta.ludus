@@ -1,0 +1,66 @@
+// ============================================================
+// porta.ludus  -  porta de masmorra com chave e alarme
+// Mostra guardas que dependem de variáveis (a chave e as
+// tentativas), duas máquinas que conversam por uma variável
+// e um estado final alcançado por insistência (o alarme).
+// ============================================================
+
+var temChave: logico = falso;
+var tentativas: inteiro = 0;
+var limiteTentativas: inteiro = 3;
+
+evento pegarChave, abrir, fechar, forcar;
+
+maquina Porta inicial trancada {
+    estado trancada {
+        entrada { escreva("A porta está trancada."); }
+        ao abrir se temChave => aberta;
+        ao forcar => arranhada;
+    }
+    estado arranhada {
+        entrada {
+            tentativas = tentativas + 1;
+            escreva("Você força a porta... tentativa ", tentativas, " de ", limiteTentativas, ".");
+        }
+        ao forcar se tentativas + 1 >= limiteTentativas => alarme;
+        ao forcar => arranhada;
+        ao abrir se temChave => aberta;
+    }
+    estado aberta {
+        entrada { escreva("A porta rangeu e abriu."); }
+        saida   { escreva("Você empurra a porta de volta."); }
+        ao fechar => fechada;
+    }
+    estado fechada {
+        entrada { escreva("A porta está fechada, mas não trancada."); }
+        ao abrir => aberta;
+    }
+    final estado alarme {
+        entrada { escreva("ALARME! Os guardas foram chamados."); }
+    }
+}
+
+// A chave é um item: o seu estado também é uma máquina.
+maquina Chave inicial noChao {
+    estado noChao {
+        ao pegarChave => naMochila;
+    }
+    final estado naMochila {
+        entrada {
+            temChave = verdadeiro;
+            escreva("Você pegou a chave.");
+        }
+    }
+}
+
+// ---------- roteiro ----------
+disparar Porta.abrir;            // sem chave: a guarda é falsa, nada acontece
+disparar Porta.forcar;           // uma tentativa de arrombar
+disparar Chave.pegarChave;
+disparar Porta.abrir;            // agora abre
+disparar Porta.fechar;
+disparar Porta.abrir;
+
+se (Porta esta aberta e Chave esta naMochila) {
+    escreva("Caminho livre para a próxima sala.");
+}

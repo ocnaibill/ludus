@@ -119,16 +119,21 @@ class Interpretador:
             self.x_Bloco(bloco, self.global_)
 
     def x_Disparar(self, no, amb):
-        m = self.maquinas[no.maquina]
+        self.disparar(no.maquina, no.evento)
+
+    def disparar(self, maquina, evento):
+        """Entrega o evento à máquina; devolve True se houve troca de estado."""
+        m = self.maquinas[maquina]
         est = m.estados[m.atual]
         for t in est.transicoes:
-            if t.evento == no.evento and (t.guarda is None or self.avaliar(t.guarda, self.global_)):
-                self.log(f"  » {no.maquina}: {m.atual} --{no.evento}--> {t.destino}")
+            if t.evento == evento and (t.guarda is None or self.avaliar(t.guarda, self.global_)):
+                self.log(f"  » {maquina}: {m.atual} --{evento}--> {t.destino}")
                 self.acao(est.saida)
                 m.atual = t.destino
                 self.acao(m.estados[t.destino].entrada)
-                return
-        self.log(f"  » {no.maquina}: evento '{no.evento}' ignorado no estado '{m.atual}'")
+                return True
+        self.log(f"  » {maquina}: evento '{evento}' ignorado no estado '{m.atual}'")
+        return False
 
     # ---------- expressões ----------
     def avaliar(self, no, amb):

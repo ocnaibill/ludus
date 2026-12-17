@@ -1,0 +1,77 @@
+// ============================================================
+// inimigo.ludus  -  inteligência de um inimigo de jogo de ação
+// O inimigo patrulha, persegue o jogador quando ele chega perto,
+// ataca quando está colado nele e foge quando a vida fica baixa.
+// O evento 'tempo' representa um "tique" do relógio do jogo.
+// ============================================================
+
+var distancia: inteiro = 10;     // distância até o jogador, em metros
+var vidaInimigo: inteiro = 60;
+var rondas: inteiro = 0;
+
+evento tempo, jogadorPerto, jogadorLonge, levarDano;
+
+maquina Guarda inicial patrulhando {
+    estado patrulhando {
+        entrada {
+            distancia = 10;          // volta para a rota de patrulha
+            escreva("Guarda patrulhando (distância ", distancia, " m)");
+        }
+        saida   { rondas = rondas + 1; }
+        ao jogadorPerto => perseguindo;
+        ao levarDano => ferido;
+        ao tempo => patrulhando;
+    }
+    estado perseguindo {
+        entrada {
+            se (distancia > 2) { distancia = distancia - 4; }
+            escreva("Perseguindo! Distância: ", distancia, " m");
+        }
+        ao tempo se distancia <= 2 => atacando;
+        ao tempo => perseguindo;
+        ao jogadorLonge => patrulhando;
+        ao levarDano => ferido;
+    }
+    estado atacando {
+        entrada { escreva("O guarda ataca o jogador!"); }
+        ao tempo => atacando;
+        ao jogadorLonge => patrulhando;
+        ao levarDano => ferido;
+    }
+    estado ferido {
+        entrada {
+            vidaInimigo = vidaInimigo - 25;
+            se (vidaInimigo < 0) { vidaInimigo = 0; }
+            escreva("Guarda ferido. Vida: ", vidaInimigo);
+        }
+        ao tempo se vidaInimigo <= 0 => derrotado;
+        ao tempo se vidaInimigo <= 20 => fugindo;
+        ao tempo => perseguindo;
+        ao levarDano => ferido;
+    }
+    estado fugindo {
+        entrada {
+            distancia = distancia + 6;
+            escreva("O guarda está fugindo! Distância: ", distancia, " m");
+        }
+        ao tempo se distancia >= 15 => patrulhando;
+        ao tempo => fugindo;
+        ao levarDano => ferido;
+    }
+    final estado derrotado {
+        entrada { escreva("Guarda derrotado depois de ", rondas, " rondas."); }
+    }
+}
+
+// ---------- roteiro: o jogador se aproxima e depois se afasta ----------
+disparar Guarda.tempo;
+disparar Guarda.jogadorPerto;
+disparar Guarda.tempo;
+disparar Guarda.tempo;
+disparar Guarda.tempo;
+disparar Guarda.levarDano;
+disparar Guarda.tempo;
+disparar Guarda.jogadorLonge;
+
+escreva("Estado do guarda no fim do roteiro: ",
+        "patrulhando? ", Guarda esta patrulhando, ", vida ", vidaInimigo);
